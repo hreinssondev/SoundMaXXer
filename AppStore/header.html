@@ -15,6 +15,9 @@
   .p1 { transform: translate(-50%, -50%); z-index: 3; }
   .p2 { transform: translate(calc(-50% - 600px), calc(-50% + 70px)) rotate(-7deg) scale(0.88); z-index: 2; filter: brightness(0.82); }
   .p3 { transform: translate(calc(-50% + 600px), calc(-50% + 70px)) rotate(7deg) scale(0.88); z-index: 2; filter: brightness(0.82); }
+  /* ?layout=search: one large phone, cut off at the bottom, for the small search-result card. */
+  .search .p2, .search .p3 { display: none; }
+  .search .p1 { top: 170px; transform-origin: 50% 0; transform: translateX(-50%) scale(1.5); }
 </style></head><body><div class="stage">
 <svg class="art" width="3840" height="1646" viewBox="0 0 3840 1646">
   <defs>
@@ -40,6 +43,7 @@
   const q = new URLSearchParams(location.search), OW = +q.get('w') || 3840, OH = +q.get('h') || 1646, k = OH / 1646;
   Object.assign(document.body.style, { width: OW + 'px', height: OH + 'px' });
   const st = document.querySelector('.stage');
+  if (q.get('layout') === 'search') st.classList.add('search');
   st.style.left = (OW - 3840 * k) / 2 + 'px'; st.style.transform = `scale(${k})`;
   // An EQ curve across the whole header, drawn like the app's graph (log frequency, peaking bands).
   const W = 3840, H = 1646, mid = 900, dBpx = 44, fMin = 20, fMax = 20000;

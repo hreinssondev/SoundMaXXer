@@ -8,3 +8,5 @@
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
     --force-device-scale-factor=1 --window-size=5244,2950 --screenshot=header.png "file://$PWD/header.html?w=5244&h=2950"
   ```
+- `search-3840x1646` and `search-5244x2950`: the search-results asset, one large phone
+  (`header.html?w=…&h=…&layout=search`).
