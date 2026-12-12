@@ -21,9 +21,9 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
     CLANG_ENABLE_OBJC_ARC: YES
-    TARGETED_DEVICE_FAMILY: "1,2"
+    TARGETED_DEVICE_FAMILY: "1"
     MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "2"
+    CURRENT_PROJECT_VERSION: "3"
 
 targets:
 
@@ -37,6 +37,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hreinsson.SoundMaXXer
+        TARGETED_DEVICE_FAMILY: "1"  # iPhone only (the target preset would add iPad)
         PRODUCT_NAME: Audiomaxxer
         INFOPLIST_FILE: Sources/App/Info.plist
         # Key present with an EMPTY array: a non-empty value breaks the app's audio session.
@@ -61,6 +62,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hreinsson.SoundMaXXer.Extension
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_NAME: AudiomaxxerExtension
         INFOPLIST_FILE: Sources/Extension/Info.plist
         CODE_SIGN_ENTITLEMENTS: Sources/Extension/Extension.entitlements

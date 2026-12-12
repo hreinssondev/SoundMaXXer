@@ -56,6 +56,7 @@ struct ContentView: View {
             let args = ProcessInfo.processInfo.arguments
             if args.contains("-openOutputGuide") { sheet = .outputGuide }
             if args.contains("-showGraphic") { selectedLayerID = model.active.layers.first { $0.kind.isGraphic }?.id }
+            if args.contains("-showAutoEq") { selectedLayerID = model.active.layers.first { $0.kind == .autoEq }?.id }
         }
         #endif
         .onChange(of: model.activeID) { selectedLayerID = nil; selectedBand = 0 }
@@ -452,7 +453,14 @@ struct StatusLine: View {
     @EnvironmentObject private var io: AudioIO
     var showSetup: () -> Void
 
-    private var receiving: Bool { model.meters?.receiving ?? false }
+    private var receiving: Bool { model.meters?.receiving ?? false || Self.demo }
+    /// For App Store screenshots: `devicectl device process launch … -- -demoStatus` shows the
+    /// status as if audio were coming in through the speaker.
+    #if DEBUG
+    private static let demo = ProcessInfo.processInfo.arguments.contains("-demoStatus")
+    #else
+    private static let demo = false
+    #endif
 
     var body: some View {
         Button(action: showSetup) {
@@ -467,12 +475,13 @@ struct StatusLine: View {
     }
 
     private var color: Color {
-        if !io.running { return .red }
+        if !io.running && !Self.demo { return .red }
         if receiving { return .green }
         return io.extensionConnected ? .yellow : .gray
     }
 
     private var text: String {
+        if Self.demo { return "Processing · iPhone Speaker" }
         if !io.running { return io.status }
         if receiving { return "Processing · \(io.routeName)" }
         if io.extensionConnected { return "Waiting for audio · \(io.routeName)" }
