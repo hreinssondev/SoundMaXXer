@@ -10,6 +10,8 @@ struct PreGainBar: View {
     private var guardOn: Bool { pre.wrappedValue.distortionGuard }
     /// The distortion guard is turning the bass down right now.
     private var guarding: Bool { guardOn && !model.bypass && model.guardDB > 0 }
+    /// The note on what the guard does, shown when it is switched on.
+    @State private var explaining = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -44,7 +46,10 @@ struct PreGainBar: View {
 
     /// Switches the distortion guard: teal when on, orange while it turns the bass down.
     private var guardButton: some View {
-        Button { pre.wrappedValue.distortionGuard.toggle() } label: {
+        Button {
+            pre.wrappedValue.distortionGuard.toggle()
+            explaining = guardOn
+        } label: {
             Image(systemName: guardOn ? "shield.lefthalf.filled" : "shield.slash")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(guarding ? Color.orange : guardOn ? Theme.accent : Color.secondary)
@@ -59,10 +64,45 @@ struct PreGainBar: View {
         .accessibilityValue(!guardOn ? "Off"
             : guarding ? "On, turning the bass down by \(String(format: "%g", model.guardDB)) dB" : "On")
         .accessibilityHint("Turns the bass down a little when it would distort badly")
+        .popover(isPresented: $explaining, arrowEdge: .top) {
+            GuardInfo().presentationCompactAdaptation(.popover)
+        }
+        #if DEBUG
+        // For screenshots on a device: `devicectl device process launch … -- -openGuardInfo`
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-openGuardInfo") else { return }
+            try? await Task.sleep(for: .seconds(0.6))
+            explaining = true
+        }
+        #endif
     }
 
     private var gain: Binding<Double> {
         Binding(get: { min(max(pre.wrappedValue.gainDB, Self.range.lowerBound), Self.range.upperBound) },
                 set: { pre.wrappedValue.gainDB = Snap.gain($0, range: Self.range, step: 0.5) })
+    }
+}
+
+/// What the distortion guard does, shown when it is switched on.
+private struct GuardInfo: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Distortion guard on", systemImage: "shield.lefthalf.filled")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+            Text("""
+                When the gain pushes the bass so far past full scale that it would distort badly, \
+                the guard turns the bass (below \(Int(DistortionGuard.shelfHz)) Hz) down a little, \
+                by at most \(Int(DistortionGuard.maxCutDB)) dB. A little distortion is still allowed.
+                """)
+            Text("""
+                The gain stays as you set it. The shield turns orange while the bass is turned down, \
+                and the bass comes back a few seconds after it's no longer needed.
+                """)
+        }
+        .font(.footnote)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: 280, alignment: .leading)
+        .padding(16)
     }
 }
