@@ -87,7 +87,7 @@ struct PreGainBar: View {
 private struct GuardInfo: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Distortion guard on", systemImage: "shield.lefthalf.filled")
+            Label("Distortion guard", systemImage: "shield.lefthalf.filled")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.accent)
             Text("Turns the bass down a little when it would distort badly. Your gain stays as set.")
