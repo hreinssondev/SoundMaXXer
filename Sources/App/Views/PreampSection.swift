@@ -90,15 +90,7 @@ private struct GuardInfo: View {
             Label("Distortion guard on", systemImage: "shield.lefthalf.filled")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.accent)
-            Text("""
-                When the gain pushes the bass so far past full scale that it would distort badly, \
-                the guard turns the bass (below \(Int(DistortionGuard.shelfHz)) Hz) down a little, \
-                by at most \(Int(DistortionGuard.maxCutDB)) dB. A little distortion is still allowed.
-                """)
-            Text("""
-                The gain stays as you set it. The shield turns orange while the bass is turned down, \
-                and the bass comes back a few seconds after it's no longer needed.
-                """)
+            Text("Turns the bass down a little when it would distort badly. Your gain stays as set.")
         }
         .font(.footnote)
         .fixedSize(horizontal: false, vertical: true)
